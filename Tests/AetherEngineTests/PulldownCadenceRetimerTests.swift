@@ -105,7 +105,7 @@ struct PulldownCadenceRetimerTests {
         let pts = decodeOrder((0..<6_000).map { Int64((Double($0) * 1001 / 24).rounded()) })
         for p in pts {
             let placed = retimer.place(pts: p, dts: Int64.min, duration: 42, shift: 0)
-            #expect(placed?.pts == grid.place(pts: p, dts: Int64.min, duration: 42, shift: 0)?.pts)
+            #expect(placed?.pts == grid.place(pts: p, dts: Int64.min, duration: 42, shift: 0).pts)
             #expect(retimer.lastOutcome == .gridded)
         }
     }

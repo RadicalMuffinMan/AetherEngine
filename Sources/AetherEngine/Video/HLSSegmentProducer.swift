@@ -5294,7 +5294,7 @@ final class HLSSegmentProducer: @unchecked Sendable {
         // AE#886: decided on the source time base, before the rescale rounds it away.
         // Sodalite#236: the retimer owns every packet of a 24p grid, so its window sees them all.
         let onGridMuxer = muxer.muxerVideoTimeBase.den == frameGrid?.outputTimeBase.den
-        let gridded: (pts: Int64, dts: Int64, duration: Int64)?
+        let gridded: (pts: Int64, dts: Int64, duration: Int64, onGrid: Bool)?
         if !onGridMuxer {
             gridded = nil
         } else if let pulldownRetimer {
@@ -5311,8 +5311,10 @@ final class HLSSegmentProducer: @unchecked Sendable {
             packet.pointee.duration = gridded.duration
             if onGridMuxer, pulldownRetimer?.lastOutcome == .retimed {
                 retimedVideoPackets += 1
-            } else {
+            } else if gridded.onGrid {
                 griddedVideoPackets += 1
+            } else {
+                offGridVideoPackets += 1
             }
         } else if frameGrid != nil {
             offGridVideoPackets += 1

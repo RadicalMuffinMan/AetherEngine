@@ -58,9 +58,10 @@ final class PulldownCadenceRetimer {
         self.origin = grid.rescale(grid.originPts)
     }
 
-    /// Same contract as `CFRFrameGrid.place`: item-axis `pts` / `dts` in the source time base, nil
-    /// when the packet keeps its own (rescaled) time.
-    func place(pts: Int64, dts: Int64, duration: Int64, shift: Int64) -> (pts: Int64, dts: Int64, duration: Int64)? {
+    /// Same contract as `CFRFrameGrid.place`: item-axis `pts` / `dts` in the source time base, with
+    /// `onGrid` false for a packet that keeps its own time. Nil only for a film frame the retimer could
+    /// not move, which the caller rescales as it is.
+    func place(pts: Int64, dts: Int64, duration: Int64, shift: Int64) -> (pts: Int64, dts: Int64, duration: Int64, onGrid: Bool)? {
         guard pts != Int64.min else {
             lastOutcome = .passedThrough
             return grid.place(pts: pts, dts: dts, duration: duration, shift: shift)
@@ -78,7 +79,7 @@ final class PulldownCadenceRetimer {
                 if dts != Int64.min {
                     outDts = min(slot(for: grid.rescale(dts &+ unshift)) &- shiftOut, placed &- shiftOut)
                 }
-                return (placed &- shiftOut, outDts, grid.frameTicks)
+                return (placed &- shiftOut, outDts, grid.frameTicks, true)
             }
             record(source: source, placed: source)
             lastOutcome = .passedThrough
@@ -86,8 +87,8 @@ final class PulldownCadenceRetimer {
         }
 
         let gridded = grid.place(pts: pts, dts: dts, duration: duration, shift: shift)
-        record(source: source, placed: gridded.map { $0.pts &+ shiftOut } ?? source)
-        lastOutcome = gridded == nil ? .passedThrough : .gridded
+        record(source: source, placed: gridded.onGrid ? gridded.pts &+ shiftOut : source)
+        lastOutcome = gridded.onGrid ? .gridded : .passedThrough
         return gridded
     }
 
