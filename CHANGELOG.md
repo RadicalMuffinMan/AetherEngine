@@ -19,6 +19,11 @@ the public-API contract.
   The keyframe that opens the segment was shown at its decode time.
   On an Apple TV at 24 Hz, this was a visible hitch every few seconds.
   Durations now use the same DTS mapping as the timestamps, so each fragment ends where the next one starts.
+- **AV1 shows a picture on the Apple TV 4K (4th generation) (AE#1144).** It is the first Apple TV with
+  hardware AV1, so AV1 took the native route, and there AVPlayer played the sound over a black picture,
+  with no error to fall back on. tvOS now keeps AV1 on dav1d, the route every earlier Apple TV takes,
+  Dolby Vision 10.1 included. `AetherEngine.usesHardwareAV1OnTVOS` (`@_spi(Diagnostics)`) lifts that for
+  a test on a later tvOS.
 
 ## [7.76.0] - 2026-11-26
 
